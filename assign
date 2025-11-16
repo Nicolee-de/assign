@@ -1,0 +1,93 @@
+Part 1: Theoretical Understanding (30%)
+Q1: Define Algorithmic Bias
+Algorithmic bias occurs when an AI system produces systematically unfair outcomes for certain groups due to biased training data, model design, or deployment context.
+Examples:
+Hiring Tools: Amazon’s AI recruiting tool penalized female candidates because training data favored male resumes.
+Facial Recognition: Higher misidentification rates for minority groups due to underrepresentation in training datasets.
+Q2: Transparency vs Explainability
+Transparency: The extent to which an AI system’s processes, data, and design are openly visible.
+Explainability: The degree to which a system can provide understandable reasons for its decisions.
+Importance:
+Transparency ensures stakeholders can inspect AI for ethical compliance.
+Explainability allows affected individuals and regulators to understand AI decisions, fostering trust and accountability.
+Q3: GDPR Impact on AI in the EU
+Requires explicit consent before processing personal data.
+Grants individuals right to explanation for automated decisions.
+Mandates data minimization and storage limitation.
+Forces AI developers to implement privacy-by-design approaches and bias mitigation strategies.
+Ethical Principles Matching
+Principle	Definition
+A) Justice	Fair distribution of AI benefits and risks
+B) Non-maleficence	Ensuring AI does not harm individuals or society
+C) Autonomy	Respecting users’ right to control their data and decisions
+D) Sustainability	Designing AI to be environmentally friendly
+Part 2: Case Study Analysis (40%)
+Case 1: Biased Hiring Tool (Amazon)
+Source of Bias:
+Training data reflected historical hiring decisions favoring male candidates.
+Fixes:
+Rebalance training data to ensure equal representation of genders.
+Remove gender-related features from the model.
+Implement fairness-aware algorithms, e.g., adversarial debiasing.
+Metrics to Evaluate Fairness Post-Correction:
+Demographic parity: % of candidates selected by gender should be similar.
+Equal opportunity difference: Compare true positive rates across groups.
+Case 2: Facial Recognition in Policing
+Ethical Risks:
+Wrongful arrests due to misidentification.
+Invasion of privacy through surveillance.
+Discrimination against minority groups.
+Responsible Deployment Policies:
+Limit use to high-confidence matches only.
+Conduct regular audits to measure false positives by demographic groups.
+Provide transparency reports to the public.
+Ensure opt-out mechanisms where feasible.
+Part 3: Practical Audit (25%)
+Dataset: COMPAS Recidivism Dataset
+Python Example Using AI Fairness 360:
+import pandas as pd
+from aif360.datasets import BinaryLabelDataset
+from aif360.metrics import ClassificationMetric
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+# Load dataset
+data = pd.read_csv('compas.csv')
+X = data[['age', 'priors_count', 'c_charge_degree']]
+y = data['two_year_recid']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train classifier
+clf = RandomForestClassifier()
+clf.fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+
+# Wrap for fairness metrics
+dataset_test = BinaryLabelDataset(df=X_test.assign(label=y_test), label_names=['label'], protected_attribute_names=['race'])
+dataset_pred = BinaryLabelDataset(df=X_test.assign(label=y_pred), label_names=['label'], protected_attribute_names=['race'])
+
+metric = ClassificationMetric(dataset_test, dataset_pred, unprivileged_groups=[{'race': 1}], privileged_groups=[{'race': 0}])
+print("Disparate Impact:", metric.disparate_impact())
+print("False Positive Rate Difference:", metric.false_positive_rate_difference())
+Summary Report (300 words):
+The audit revealed disparities in false positive rates between racial groups.
+Black defendants were more likely to be flagged as high-risk incorrectly, while white defendants had fewer false positives.
+Remediation steps: retrain the model with fairness-aware algorithms, reweight underrepresented groups, and implement regular monitoring using disparate impact and equal opportunity metrics.
+Visualization of bias (e.g., bar charts showing FPR by race) helps stakeholders understand fairness issues and track improvements over time.
+Part 4: Ethical Reflection (5%)
+Personal Project Reflection:
+In my smart agriculture project, I will ensure fairness by including diverse crop types and regions in the dataset.
+Privacy will be protected by processing sensor data on-device (Edge AI).
+Transparency and explainability will be ensured via clear documentation and visual dashboards showing AI predictions and reasoning.
+Bonus Task: Ethical AI Policy Proposal for Healthcare
+1. Patient Consent Protocols:
+Explicit consent for use of personal health data.
+Clear explanation of AI decision-making to patients.
+2. Bias Mitigation Strategies:
+Use balanced datasets representing all demographic groups.
+Implement fairness-aware algorithms and continuous bias monitoring.
+3. Transparency Requirements:
+Publicly document AI model design, data sources, and performance metrics.
+Provide interpretable explanations for each prediction to clinicians and patients.
